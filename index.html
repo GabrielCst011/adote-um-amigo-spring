@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adote um Amigo 🐾</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease;
+        }
+
+        .filters h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-group button {
+            padding: 10px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .filter-group button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.5rem;
+            padding: 50px;
+        }
+
+        .error {
+            background: #ff6b6b;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .animals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            animation: fadeIn 1.2s ease;
+        }
+
+        .animal-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .animal-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .animal-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .animal-info {
+            padding: 20px;
+        }
+
+        .animal-name {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .animal-details {
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .animal-details p {
+            margin: 5px 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .badge-castrado {
+            background: #51cf66;
+            color: white;
+        }
+
+        .badge-nao-castrado {
+            background: #ffd43b;
+            color: #333;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: relative;
+            background: white;
+            max-width: 800px;
+            margin: 50px auto;
+            border-radius: 20px;
+            overflow: hidden;
+            animation: slideUp 0.4s ease;
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+        }
+
+        .modal-info {
+            padding: 30px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            transform: rotate(90deg);
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .adopt-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .adopt-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .no-results {
+            text-align: center;
+            color: white;
+            font-size: 1.5rem;
+            padding: 50px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .animals-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                margin: 20px;
+            }
+
+            .modal-image {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐾 Adote um Amigo</h1>
+            <p>Encontre seu novo melhor amigo e mude uma vida!</p>
+        </header>
+
+        <div class="filters">
+            <h3>🔍 Filtrar Animais</h3>
+            <div class="filter-group">
+                <input type="text" id="searchName" placeholder="Buscar por nome...">
+                <select id="filterSexo">
+                    <option value="">Todos os sexos</option>
+                    <option value="Macho">Macho</option>
+                    <option value="Fêmea">Fêmea</option>
+                </select>
+                <select id="filterPorte">
+                    <option value="">Todos os portes</option>
+                    <option value="Pequeno">Pequeno</option>
+                    <option value="Médio">Médio</option>
+                    <option value="Grande">Grande</option>
+                </select>
+                <select id="filterCastrado">
+                    <option value="">Castrado/Não castrado</option>
+                    <option value="true">Castrado</option>
+                    <option value="false">Não castrado</option>
+                </select>
+                <button onclick="loadAnimals()">Buscar</button>
+                <button onclick="clearFilters()">Limpar</button>
+            </div>
+        </div>
+
+        <div id="content">
+            <div class="loading">Carregando animais... 🐶🐱</div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <img id="modalImage" class="modal-image" src="" alt="">
+            <div class="modal-info" id="modalInfo"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080/api/v1/animals';
+        let allAnimals = [];
+
+        async function loadAnimals() {
+            const content = document.getElementById('content');
+            content.innerHTML = '<div class="loading">Carregando animais... 🐶🐱</div>';
+
+            try {
+                const response = await fetch(API_URL);
+                
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar animais');
+                }
+
+                allAnimals = await response.json();
+                filterAndDisplayAnimals();
+            } catch (error) {
+                content.innerHTML = `
+                    <div class="error">
+                        <h2>❌ Erro ao carregar os animais</h2>
+                        <p>${error.message}</p>
+                        <p>Certifique-se de que o backend está rodando em http://localhost:8080</p>
+                    </div>
+                `;
+            }
+        }
+
+        function filterAndDisplayAnimals() {
+            const searchName = document.getElementById('searchName').value.toLowerCase();
+            const filterSexo = document.getElementById('filterSexo').value;
+            const filterPorte = document.getElementById('filterPorte').value;
+            const filterCastrado = document.getElementById('filterCastrado').value;
+
+            let filtered = allAnimals.filter(animal => {
+                const matchName = animal.nome.toLowerCase().includes(searchName);
+                const matchSexo = !filterSexo || animal.sexo === filterSexo;
+                const matchPorte = !filterPorte || animal.porte.includes(filterPorte);
+                const matchCastrado = !filterCastrado || animal.castrado.toString() === filterCastrado;
+
+                return matchName && matchSexo && matchPorte && matchCastrado;
+            });
+
+            displayAnimals(filtered);
+        }
+
+        function displayAnimals(animals) {
+            const content = document.getElementById('content');
+
+            if (animals.length === 0) {
+                content.innerHTML = '<div class="no-results">😢 Nenhum animal encontrado com esses filtros</div>';
+                return;
+            }
+
+            const grid = document.createElement('div');
+            grid.className = 'animals-grid';
+
+            animals.forEach(animal => {
+                const card = createAnimalCard(animal);
+                grid.appendChild(card);
+            });
+
+            content.innerHTML = '';
+            content.appendChild(grid);
+        }
+
+        function createAnimalCard(animal) {
+            const card = document.createElement('div');
+            card.className = 'animal-card';
+            card.onclick = () => showAnimalDetails(animal.id);
+
+            card.innerHTML = `
+                <img class="animal-image" src="${animal.url_imagem}" alt="${animal.nome}" 
+                     onerror="this.src='https://via.placeholder.com/300x250?text=Sem+Imagem'">
+                <div class="animal-info">
+                    <div class="animal-name">${animal.nome}</div>
+                    <div class="animal-details">
+                        <p><strong>🎂 Idade:</strong> ${animal.idade}</p>
+                        <p><strong>🐕 Raça:</strong> ${animal.raca}</p>
+                        <p><strong>🎨 Cor:</strong> ${animal.cor}</p>
+                        <p><strong>⚧ Sexo:</strong> ${animal.sexo}</p>
+                        <p><strong>📏 Porte:</strong> ${animal.porte}</p>
+                        <p><strong>💉 Vacinas:</strong> ${animal.vacinas_dose}</p>
+                    </div>
+                    <span class="badge ${animal.castrado ? 'badge-castrado' : 'badge-nao-castrado'}">
+                        ${animal.castrado ? '✓ Castrado' : '○ Não castrado'}
+                    </span>
+                </div>
+            `;
+
+            return card;
+        }
+
+        async function showAnimalDetails(id) {
+            try {
+                const response = await fetch(`${API_URL}/${id}`);
+                const animal = await response.json();
+
+                document.getElementById('modalImage').src = animal.url_imagem;
+                document.getElementById('modalInfo').innerHTML = `
+                    <h2 style="color: #667eea; margin-bottom: 20px;">${animal.nome}</h2>
+                    <div style="line-height: 2;">
+                        <p><strong>🎂 Idade:</strong> ${animal.idade}</p>
+                        <p><strong>🐕 Raça:</strong> ${animal.raca}</p>
+                        <p><strong>🎨 Cor:</strong> ${animal.cor}</p>
+                        <p><strong>⚧ Sexo:</strong> ${animal.sexo}</p>
+                        <p><strong>📏 Porte:</strong> ${animal.porte}</p>
+                        <p><strong>💉 Vacinas:</strong> ${animal.vacinas_dose}</p>
+                        <p><strong>✂️ Castrado:</strong> ${animal.castrado ? 'Sim' : 'Não'}</p>
+                    </div>
+                    <button class="adopt-button" onclick="adoptAnimal('${animal.nome}')">
+                        ❤️ Quero Adotar ${animal.nome}!
+                    </button>
+                `;
+
+                document.getElementById('modal').style.display = 'block';
+            } catch (error) {
+                alert('Erro ao carregar detalhes do animal');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function adoptAnimal(name) {
+            alert(`🎉 Que maravilha! Obrigado por escolher adotar ${name}!\n\nEm breve nossa equipe entrará em contato para finalizar o processo de adoção. ❤️🐾`);
+            closeModal();
+        }
+
+        function clearFilters() {
+            document.getElementById('searchName').value = '';
+            document.getElementById('filterSexo').value = '';
+            document.getElementById('filterPorte').value = '';
+            document.getElementById('filterCastrado').value = '';
+            loadAnimals();
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        loadAnimals();
+    </script>
+</body>
+</html>
